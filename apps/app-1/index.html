@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algo Pattern Variants (_ = 0 to 31)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        h2 { color: #333; margin-bottom: 5px; }
+        p { color: #666; margin-bottom: 20px; text-align: center; max-width: 600px; }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: transform 0.2s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: #007bff;
+        }
+
+        svg {
+            border: 1px solid #ccc;
+            background-color: #eee;
+            margin-top: 10px;
+            width: 144px;
+            height: 144px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .label {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+        .sub-label {
+            font-size: 12px;
+            color: #888;
+            margin-top: 2px;
+        }
+        .code-snippet {
+            font-family: 'Consolas', monospace;
+            background: #f4f4f4;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #d63384;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Algo Pattern 变体图谱</h2>
+    <p>
+        保持字符串 <code>"__powered_by_algo___"</code> 不变。<br>
+        展示当 <code>_</code> (下划线) 分别取值 0 到 31 时的图案变化。
+    </p>
+
+    <div id="gallery" class="grid-container">
+        <!-- JS 生成卡片 -->
+    </div>
+
+    <script>
+        // --- 核心逻辑 ---
+
+        // 将数字转换为5位二进制字符串
+        function num2str(num) {
+            return (num & 31).toString(2).padStart(5, '0');
+        }
+
+        // 字符转数字，underscoreVal 是当前循环中 '_' 代表的值
+        function char2num(letter, underscoreVal) {
+            if (!letter) return 0; // 处理字符串末尾溢出
+            if (letter === '_') return underscoreVal; // <--- 关键变化点
+            return letter.charCodeAt(0) - 'a'.charCodeAt(0) + 1;
+        }
+
+        function getLine(ca, cb, underscoreVal) {
+            var na = char2num(ca, underscoreVal);
+            var nb = char2num(cb, underscoreVal);
+            var sa = num2str(na);
+            var sb = num2str(nb);
+            return sa + sb;
+        }
+
+        const str = '__powered_by_algo___';
+        const gallery = document.getElementById('gallery');
+        const size = 10;
+        const cellSize = 20; // 定义导出时的尺寸基数
+        
+        // 遍历下划线可能的所有取值 (0-31)
+        for (let uVal = 0; uVal < 32; uVal++) {
+            
+            // 1. 生成当前 uVal 下的 10x10 矩阵
+            let matrix = [];
+            for (let i = 0; i < 10; i++) {
+                // 原逻辑：每次取两个字符
+                let charA = str.charAt(2 * i);
+                let charB = str.charAt(2 * i + 1);
+                let line = getLine(charA, charB, uVal);
+                matrix.push(line);
+            }
+
+            // 在matrix外添加一圈0，然后再添加一圈1
+            // 创建新的12x12矩阵
+            let newMatrix = [];
+            
+            // 添加第一行（全部为1）
+            newMatrix.push('11111111111111');
+            
+            // 添加第二行（开头和结尾为1，中间为0）
+            newMatrix.push('10000000000001');
+            
+            // 处理原始matrix的每一行
+            for (let i = 0; i < matrix.length; i++) {
+                // 每行开头和结尾添加1，然后在前后各添加一个0
+                let newRow = '1' + '0' + matrix[i] + '0' + '1';
+                newMatrix.push(newRow);
+            }
+            
+            // 添加倒数第二行（开头和结尾为1，中间为0）
+            newMatrix.push('10000000000001');
+            
+            // 添加最后一行（全部为1）
+            newMatrix.push('11111111111111');
+            
+            // 使用newMatrix替换原来的matrix
+            matrix = newMatrix;
+            console.log(matrix)
+
+            // 2. 生成 SVG - 使用路径优化
+            // viewBox 0 0 12 12 对应新的矩阵坐标
+            let svgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14">`;
+            
+            // 添加白色背景
+            svgContent += `<rect width="14" height="14" fill="#ffffff"/>`;
+            
+            // 使用路径来绘制所有黑色方块，而不是单独的矩形
+            let pathData = "";
+            
+            for (let row = 0; row < 14; row++) {
+                let rowStr = matrix[row];
+                for (let col = 0; col < 14; col++) {
+                    let char = rowStr[col];
+                    if (char === '1') {
+                        // 添加矩形路径
+                        pathData += `M${col},${row}h1v1h-1z`;
+                    }
+                }
+            }
+            
+            svgContent += `<path d="${pathData}" fill="#000000" shape-rendering="crispEdges"/>`;
+            svgContent += `</svg>`;
+
+            // 3. 创建卡片 DOM
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="label">_ = ${uVal}</div>
+                <div class="sub-label">BIN: ${num2str(uVal)}</div>
+                ${svgContent}
+            `;
+
+            // 点击下载
+            card.onclick = function() {
+                // 下载时给一个较大的尺寸 (280px -> 14 * 20)
+                const downloadSvg = svgContent.replace('<svg ', `<svg width="280" height="280" `);
+                downloadFile(downloadSvg, `algo_variant_under_${uVal}.svg`);
+            };
+
+            gallery.appendChild(card);
+        }
+
+        function downloadFile(content, filename) {
+            const blob = new Blob([content], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+    </script>
+</body>
+</html>
