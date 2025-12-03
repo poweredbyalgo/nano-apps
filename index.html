@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN" x-data="{ 
+    mobileMenuOpen: false, 
+    activeFilter: 'Featured', 
+    activeTab: 'overview',
+    apps: [],
+    darkMode: localStorage.getItem('darkMode') === 'true' || (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  }" x-init="
+    fetch('apps-data.json').then(response => response.json()).then(data => apps = data.apps);
+    $watch('darkMode', value => {
+      localStorage.setItem('darkMode', value);
+      if (value) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    });
+    // 初始化主题
+    if (darkMode) {
+      document.documentElement.classList.add('dark');
+    }
+  ">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery • PoweredByAlgo</title>
+    <link rel="icon" type="image/svg+xml" href="/public/icon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        // 暗黑模式颜色
+                        'bg-primary': '#121212',
+                        'surface': '#1E1E1E',
+                        'surface-hover': '#2D2D2D',
+                        'text-primary': '#FFFFFF',
+                        'text-secondary': 'rgba(255, 255, 255, 0.6)',
+                        'text-muted': '#9AA0A6',
+                        'accent': 'rgba(255, 255, 255, 0.1)',
+                        'accent-hover': 'rgba(255, 255, 255, 0.15)',
+                        'filter-active': '#E8EAED',
+                        'tag-bg': '#2C2C2C',
+                        
+                        // 明亮模式颜色
+                        'light-bg-primary': '#FFFFFF',
+                        'light-surface': '#F8F9FA',
+                        'light-surface-hover': '#E8EAED',
+                        'light-text-primary': '#202124',
+                        'light-text-secondary': '#5F6368',
+                        'light-text-muted': '#9AA0A6',
+                        'light-accent': 'rgba(0, 0, 0, 0.05)',
+                        'light-accent-hover': 'rgba(0, 0, 0, 0.1)',
+                        'light-filter-active': '#1A73E8',
+                        'light-tag-bg': '#E8F0FE'
+                    },
+                    fontFamily: {
+                        'sans': ['Google Sans', 'Roboto', 'system-ui', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'glow': '0 0 20px rgba(255, 255, 255, 0.1)',
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2)',
+                        'light-card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(30, 30, 30, 0.8);
+        }
+        
+        .light .glass-effect {
+            background: rgba(248, 249, 250, 0.8);
+            border-bottom-color: #E8EAED;
+        }
+
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .light .card-hover:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-hover {
+            transition: transform 0.3s ease;
+        }
+
+        .card-hover:hover .image-hover {
+            transform: scale(1.05);
+        }
+
+        .filter-pill {
+            transition: all 0.2s ease;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #1E1E1E 0%, #2D2D2D 100%);
+        }
+    </style>
+</head>
+<body class="bg-bg-primary text-text-primary min-h-screen" :class="darkMode ? '' : 'light bg-light-bg-primary text-light-text-primary'">
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass-effect border-b border-gray-800 mb-6" :class="darkMode ? 'border-gray-800' : 'border-gray-200'">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <!-- 插入icon.svg -->
+                    <img src="/public/icon.svg" alt="icon" class="w-8 h-8">
+                    <span class="text-xl font-semibold">Gallery • PoweredByAlgo</span>
+                </div>
+                
+                <!-- Dark/Light Mode Toggle -->
+                <button @click="darkMode = !darkMode" class="p-2 rounded-lg transition-colors duration-200" 
+                        :class="darkMode ? 'bg-surface hover:bg-surface-hover' : 'bg-light-surface hover:bg-light-surface-hover'">
+                    <i x-show="!darkMode" class="ph-fill ph-moon text-xl" :class="darkMode ? 'text-text-primary' : 'text-light-text-primary'"></i>
+                    <i x-show="darkMode" class="ph-fill ph-sun text-xl" :class="darkMode ? 'text-yellow-400' : 'text-yellow-500'"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- App Cards Grid -->
+    <section id="apps" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <template x-for="app in apps" :key="app.id">
+                <div class="card-hover rounded-2xl overflow-hidden cursor-pointer" 
+                     :class="darkMode ? 'bg-surface' : 'bg-light-surface shadow-light-card'">
+                    <div class="h-48 overflow-hidden">
+                        <img :src="app.image"
+                             :alt="app.alt"
+                             class="image-hover w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2" x-text="app.title"></h3>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <template x-for="tag in app.tags" :key="tag">
+                                <span class="px-3 py-1 rounded-full text-xs" 
+                                      :class="darkMode ? 'tag-bg text-text-muted' : 'light-tag-bg text-light-text-muted'" 
+                                      x-text="tag"></span>
+                            </template>
+                        </div>
+                        <p class="line-clamp-2" 
+                           :class="darkMode ? 'text-text-secondary' : 'text-light-text-secondary'" 
+                           x-text="app.description"></p>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "apps": [
+    {
+      "id": 1,
+      "title": "Infinite Heroes",
+      "image": "https://via.placeholder.com/400x300/4A5568/FFFFFF?text=INFINITE+HEROES",
+      "alt": "Infinite Heroes",
+      "tags": ["设计排版", "Gemini 3 Pro 图像"],
+      "description": "本地化和个性化的漫画书生成器，使用AI技术创造独特的英雄故事。"
+    },
+    {
+      "id": 2,
+      "title": "One Shot Arcade",
+      "image": "https://via.placeholder.com/400x300/2D3748/FFFFFF?text=ONE+SHOT+ARCADE",
+      "alt": "One Shot Arcade",
+      "tags": ["Gemini 3 Pro 图像", "游戏", "图像编辑"],
+      "description": "AI驱动的复古游戏体验，使用Nano Banana Pro技术打造经典街机风格。"
+    },
+    {
+      "id": 3,
+      "title": "Link 2 Ink",
+      "image": "https://via.placeholder.com/400x300/1A202C/FFFFFF?text=LINK+2+INK",
+      "alt": "Link 2 Ink",
+      "tags": ["创意工具", "设计"],
+      "description": "智能链接转墨水效果工具，将数字内容转换为艺术风格的作品。"
+    },
+    {
+      "id": 4,
+      "title": "Nano Banana Pro",
+      "image": "https://via.placeholder.com/400x300/2B6CB0/FFFFFF?text=NANO+BANANA",
+      "alt": "Nano Banana",
+      "tags": ["图像生成", "AI工具"],
+      "description": "高保真设计工具，提供专业级的图像处理和增强功能。"
+    },
+    {
+      "id": 5,
+      "title": "Gen Media Studio",
+      "image": "https://via.placeholder.com/400x300/1A365D/FFFFFF?text=GEN+MEDIA",
+      "alt": "Gen Media",
+      "tags": ["媒体创作", "视频处理"],
+      "description": "全能媒体生成工作室，支持图像、视频和音频的AI辅助创作。"
+    },
+    {
+      "id": 6,
+      "title": "AI Gallery",
+      "image": "https://via.placeholder.com/400x300/2C5282/FFFFFF?text=AI+GALLERY",
+      "alt": "AI Gallery",
+      "tags": ["展示平台", "作品集"],
+      "description": "智能AI作品展示平台，为创作者提供优雅的作品管理和展示解决方案。"
+    }
+  ]
+}
